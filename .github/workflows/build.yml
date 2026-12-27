@@ -1,0 +1,58 @@
+# Builds the packages and publishes them as an image on GitHub's registry. A
+# pull request builds and tests them but publishes nothing.
+name: Build packages
+
+on:
+  # Each night, since Fedora can have a new Qt, for which Quickshell has to be
+  # built again. Without one there is nothing to do.
+  schedule:
+    - cron: "30 01 * * *"
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write   # to publish the image
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/share/swift /usr/local/lib/android /usr/local/.ghcup
+
+      - name: Build, test and publish
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        run: |
+          set -euo pipefail
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}"
+          if [ "${PUBLISH}" = true ]; then
+            podman login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin <<< "${TOKEN}"
+            ref="$(./scripts/build.sh "${repository}" --push)"
+          else
+            ref="$(./scripts/build.sh "${repository}")"
+            ./tests/install.sh "${ref}"
+          fi
+          {
+            echo "### ${ref}"
+            echo '```'
+            podman image inspect --format '{{.Digest}}' "${ref}"
+            grep -vE '^[[:space:]]*(#|$)' packages/sources | awk '{ print $1, $2 }'
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
