@@ -47,7 +47,14 @@ install -Dm755 target/release/gliff %{buildroot}%{_bindir}/gliff
 install -Dm755 target/release/gliff-server %{buildroot}%{_bindir}/gliff-server
 install -Dm755 target/release/gliff-probe %{buildroot}%{_bindir}/gliff-probe
 install -Dm644 pkgbuild/gliff.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/gliff.svg
+## The launcher shows the program's own name: it reaches any computer with
+## Hyprland, not only one with Omarchy.
+sed -i -e 's/^Name=.*/Name=Gliff/' \
+    -e 's/^Comment=.*/Comment=The screen of another computer with Hyprland, over SSH/' pkgbuild/gliff.desktop
 install -Dm644 pkgbuild/gliff.desktop %{buildroot}%{_datadir}/applications/gliff.desktop
+
+%check
+grep -qx 'Name=Gliff' %{buildroot}%{_datadir}/applications/gliff.desktop
 
 %files
 %license LICENSE NOTICE
