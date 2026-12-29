@@ -22,6 +22,8 @@
 # plain dotted numbers after an optional "v" (a release candidate published
 # as a release) is left alone.
 #
+# When a part of mgem-hyprland has moved, scripts/raise-release.sh is run too.
+#
 # Prints "<name> <old> <new>" for each package moved and nothing when the group
 # is current. A package in the sources file that belongs to no group is an
 # error, so a new line cannot quietly go without updates. GITHUB_API_TOKEN,
@@ -120,5 +122,8 @@ done < "${SOURCES}" > "${WORK}/sources"
 
 if [ -s "${WORK}/moved" ]; then
     cat "${WORK}/sources" > "${SOURCES}"
+    if [ "${GROUP}" = hyprland ] && [ "${SOURCES}" = packages/sources ]; then
+        ./scripts/raise-release.sh
+    fi
     cat "${WORK}/moved"
 fi

@@ -47,7 +47,9 @@ jobs:
             ref="$(./scripts/build.sh "${repository}" --push)"
           else
             ref="$(./scripts/build.sh "${repository}")"
+            ./tests/release.sh
             ./tests/install.sh "${ref}"
+            ./tests/beside.sh "${ref}"
           fi
           {
             echo "### ${ref}"

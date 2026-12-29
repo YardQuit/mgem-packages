@@ -1,0 +1,24 @@
+HYPRLAND_NO_SD_VARS keeps Hyprland from giving systemd the variables of the
+login, PATH and XDG_DATA_DIRS among them. Hyprland does that in three places
+and heeds the variable in two of them. MGEM's session gives systemd what it
+needs by itself.
+
+--- a/src/config/supplementary/executor/Executor.cpp
++++ b/src/config/supplementary/executor/Executor.cpp
+@@ -8,6 +8,7 @@
+ #include "../../../desktop/state/FocusState.hpp"
+ #include "../../../managers/TokenManager.hpp"
+ #include "../../../output/Monitor.hpp"
++#include "../../../helpers/env/Env.hpp"
+ 
+ #include <hyprutils/string/String.hpp>
+ #include <chrono>
+@@ -28,7 +29,7 @@
+         m_isLaunchingExecOnce = true;
+ 
+         // update dbus env
+-        if (g_pCompositor->m_aqBackend->hasSession())
++        if (g_pCompositor->m_aqBackend->hasSession() && !Env::envEnabled("HYPRLAND_NO_SD_VARS"))
+             spawnRaw(
+ #ifdef USES_SYSTEMD
+                 "systemctl --user import-environment DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME PATH XDG_DATA_DIRS && hash "

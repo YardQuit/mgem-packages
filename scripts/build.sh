@@ -10,7 +10,8 @@
 #                                         has the tag of scripts/packages-key.sh,
 #                                         and build it otherwise
 #   scripts/build.sh <repository> --push  the same, and publish it once
-#                                         tests/install.sh has passed
+#                                         tests/release.sh, tests/install.sh and tests/beside.sh
+#                                         have passed
 #
 # A build takes the better part of an hour on a small machine. Pushing needs a
 # login to the registry first.
@@ -28,7 +29,9 @@ if [[ "${REPOSITORY}" != localhost/* ]] && podman pull --quiet "${REF}" > /dev/n
 else
     podman build --format docker --tag "${REF}" . >&2
     if [ "${PUSH}" = "--push" ]; then
+        ./tests/release.sh >&2
         ./tests/install.sh "${REF}" >&2
+        ./tests/beside.sh "${REF}" >&2
         podman push "${REF}" >&2
     fi
 fi
