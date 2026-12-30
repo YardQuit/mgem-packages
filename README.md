@@ -78,9 +78,10 @@ beside MGEM's, in either order, and checks that neither changes the other.
 `mgem-hyprland` gets a new release number each time, as `mgem-frame` in MGEM asks for that
 very build and has to be built again. For `hyprland` the command above sees to it. After a
 change by hand of a part, a patch or a spec the build stops until you run
-`./scripts/raise-release.sh`. Run it too when Fedora has a new version of a library that
-Hyprland links to, such as a new number in a name like `libinput.so.10`: the build cannot
-tell that by itself.
+`./scripts/raise-release.sh`. Run it too in the cases that the build cannot tell by itself:
+when Fedora has a new version of a library that Hyprland links to, such as a new number in
+a name like `libinput.so.10`, and after a change in `packages/build-requires` or in the
+options for `rpmbuild` in `packages/build-rpms.sh` that alters the package.
 
 ## License
 
