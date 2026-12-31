@@ -53,6 +53,7 @@ COPY --from=ghcr.io/yardquit/mgem-packages:<tag> /rpms /rpms
 | `packages/patches/<name>/` | Changes to a program built with CMake |
 | `packages/build-requires` | What Fedora has to provide for building |
 | `packages/build-rpms.sh` | Fetches, checks and builds all of it |
+| `scripts/check-security.sh` | Looks for security faults in the pinned versions |
 
 ## Build
 
@@ -82,6 +83,19 @@ change by hand of a part, a patch or a spec the build stops until you run
 when Fedora has a new version of a library that Hyprland links to, such as a new number in
 a name like `libinput.so.10`, and after a change in `packages/build-requires` or in the
 options for `rpmbuild` in `packages/build-rpms.sh` that alters the package.
+
+## Security notices
+
+Each night GitHub runs `./scripts/check-security.sh`, which needs only curl, jq and the
+network. It asks each program's repository for its security advisories, asks
+[OSV](https://osv.dev) about the pinned version, and reads the notes of newer releases for
+words of a security fix. Each new hit becomes an issue, assigned to the repository's owner,
+and is not opened again once closed. A run that cannot ask one of the places fails, and
+GitHub mails that too. Silence is no proof that a version is sound: many faults are never
+recorded. `./tests/security.sh` checks the two scripts on made-up answers.
+
+GitHub switches off scheduled workflows, the nightly build as well, in a public repository
+with no activity for 60 days. They are switched on again on the Actions page.
 
 ## License
 

@@ -7,12 +7,7 @@
 # Usage:
 #   scripts/bump-sources.sh <group> [<sources-file>]
 #
-# The groups:
-#   hyprland    the hyprwm libraries, Hyprland, its companions and glaze,
-#               moved together because hyprutils changes its soname often and
-#               the pieces are only known to work as a set
-#   quickshell  cpptrace and QuickShell
-#   gliff       the remote desktop
+# The groups are told in scripts/group-of.sh.
 #
 # For each package in the group the newest release on GitHub is looked up
 # ("releases/latest", which leaves out drafts and pre-releases). When it is
@@ -32,21 +27,11 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+source scripts/group-of.sh
 
 GROUP="${1:-}"
 SOURCES="${2:-packages/sources}"
 API="https://api.github.com"
-
-group_of() {  # $1: package name; prints its group, or nothing
-    case "$1" in
-        hyprwayland-scanner | hyprutils | hyprlang | hyprwire | hyprland-protocols | hyprcursor | \
-            hyprgraphics | aquamarine | glaze | hyprland | hyprtoolkit | \
-            xdg-desktop-portal-hyprland | hyprland-guiutils)
-            echo hyprland ;;
-        cpptrace | quickshell) echo quickshell ;;
-        gliff) echo gliff ;;
-    esac
-}
 
 case "${GROUP}" in
     hyprland | quickshell | gliff) ;;
@@ -79,7 +64,7 @@ while IFS= read -r line; do
     fi
     group="$(group_of "${name}")"
     if [ -z "${group}" ]; then
-        echo "${name} is in no group: add it to group_of in $0" >&2
+        echo "${name} is in no group: add it to scripts/group-of.sh" >&2
         exit 1
     fi
     if [ "${group}" != "${GROUP}" ]; then
